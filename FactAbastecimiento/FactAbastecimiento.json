@@ -1,0 +1,45 @@
+{
+    "FactAbastecimiento": {
+        "_id": "69d08494009bf659c561efdc",
+        "AbastecimientoKey": 1,
+        "CantidadComprada": 4,
+        "CostoUnitarioCompra": 50.26,
+        "CostoTotalCompra": 201.04,
+        "TiempoEntregaDias": 9,
+        "Producto": {
+            "ProductoKey": 1,
+            "CodigoProducto": "AR-5381",
+            "NombreProducto": "Adjustable Race",
+            "Marca": "Sin Marca",
+            "Categoria": "Sin categoria",
+            "Subcategoria": "Sin Categoria",
+            "TipoProducto": "Estandar",
+            "NivelTecnologia": "Tecnologia Basica",
+            "Temporada": "Verano"
+        },
+        "Proveedor": {
+            "ProveedorKey": 1580,
+            "NombreProveedor": "Litware, Inc.",
+            "TipoProveedor": "Preferencial",
+            "PaisOrigen": "United States",
+            "CategoriaProveedor": "Servicios"
+        },
+        "Sucursal": {
+            "SucursalKey": 1,
+            "NombreSucursal": "Tool Crib",
+            "TipoSucursal": "Almacen",
+            "TamanoTienda": "Logisti",
+            "UbicacionKey": "Desconocido"
+        },
+        "Tiempo": {
+            "Fecha": "2014-05-21",
+            "Dia": 21,
+            "Semana": 21,
+            "Mes": 5,
+            "NombreMes": "Mayo",
+            "Trimestre": 2,
+            "Anio": 2014,
+            "EsFinDeSemana": false
+        }
+    }
+}

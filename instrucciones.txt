@@ -1,0 +1,247 @@
+Cada una de estas colecciones estan guardadas en mongo en una BASE llamada Bikes
+client = MongoClient("mongodb://localhost:27017/")
+db = client["BIKES"]
+el negocio es una distribuidora y fabricadora de bicicletas y articulos deportivos.
+
+-----------------------------------------------------------------------------------------
+FactAbastecimiento:
+{
+  "AbastecimientoKey": 1,
+  "CantidadComprada": 4,
+  "CostoUnitarioCompra": 50.26,
+  "CostoTotalCompra": 201.04,
+  "TiempoEntregaDias": 9,
+  "Producto": {
+    "ProductoKey": 1,
+    "CodigoProducto": "AR-5381",
+    "NombreProducto": "Adjustable Race",
+    "Marca": "Sin Marca",
+    "Categoria": "Sin categoria",
+    "Subcategoria": "Sin Categoria",
+    "TipoProducto": "Estandar",
+    "NivelTecnologia": "Tecnologia Basica",
+    "Temporada": "Verano"
+  },
+  "Proveedor": {
+    "ProveedorKey": 1580,
+    "NombreProveedor": "Litware, Inc.",
+    "TipoProveedor": "Preferencial",
+    "PaisOrigen": "United States",
+    "CategoriaProveedor": "Servicios"
+  },
+  "Sucursal": {
+    "SucursalKey": 1,
+    "NombreSucursal": "Tool Crib",
+    "TipoSucursal": "Almacen",
+    "TamanoTienda": "Logisti",
+    "UbicacionKey": "Desconocido"
+  }
+}
+
+-----------------------------------------------------------------------------------
+FactDistribucion
+{
+  "_id": {
+    "$oid": "69d08495009bf659c5621269"
+  },
+  "DistribucionKey": 1,
+  "PedidosDespachados": 2,
+  "CostoEnvioTotal": 1162.79,
+  "TiempoEntregaPromedio": 7,
+  "Tiempo": {
+    "TiempoKey": 20110531,
+    "Fecha": "2011-05-31",
+    "Dia": 31,
+    "Semana": 23,
+    "Mes": 5,
+    "NombreMes": "Mayo",
+    "Trimestre": 2,
+    "Anio": 2011,
+    "EsFinDeSemana": false
+  },
+  "Sucursal": {
+    "SucursalKey": 21418,
+    "NombreSucursal": "Accessories Network",
+    "TipoSucursal": "Tienda",
+    "TamanoTienda": "Comerci",
+    "UbicacionKey": "17431"
+  },
+  "Ubicacion": {
+    "UbicacionKey": 23,
+    "Pais": "United States",
+    "Region": "Washington",
+    "EstadoProvincia": "Washington",
+    "Ciudad": "Seattle",
+    "ZonaComercial": "Northwest"
+  },
+  "MetodoEnvio": {
+    "MetodoEnvioKey": 5,
+    "NombreMetodoEnvio": "CARGO TRANSPORT 5",
+    "CostoBase": 8.99,
+    "CostoPorUnidad": 1.49
+  }
+}
+-----------------------------------------------------------------------------------
+FactFabricacion
+{
+  "_id": {
+    "$oid": "69d08496009bf659c563fab1"
+  },
+  "FabricacionKey": 1,
+  "UnidadesFabricadas": 8,
+  "CostoFabricacion": 1637,
+  "TiempoProduccionHoras": "Desconocido",
+  "NumeroComponentes": 10,
+  "Producto": {
+    "ProductoKey": 722,
+    "CodigoProducto": "FR-R38B-58",
+    "NombreProducto": "LL Road Frame - Black, 58",
+    "Marca": "LL Road Frame",
+    "Categoria": "Components",
+    "Subcategoria": "Road Frames",
+    "TipoProducto": "Baja gama",
+    "NivelTecnologia": "Tecnologia Basica",
+    "Temporada": "Otoño"
+  }
+}
+-----------------------------------------------------------------------------------
+FactInventario
+{
+  "_id": {
+    "$oid": "69d08497009bf659c564e511"
+  },
+  "InventarioKey": 1,
+  "StockInicial": 353,
+  "StockFinal": 353,
+  "Reposiciones": 0,
+  "VentasPeriodo": 0,
+  "Tiempo": {
+    "TiempoKey": 20140630,
+    "Fecha": "2014-06-30",
+    "Dia": 30,
+    "Semana": 27,
+    "Mes": 6,
+    "NombreMes": "Junio",
+    "Trimestre": 2,
+    "Anio": 2014,
+    "EsFinDeSemana": false
+  },
+  "Producto": {
+    "ProductoKey": 1,
+    "CodigoProducto": "AR-5381",
+    "NombreProducto": "Adjustable Race",
+    "Marca": "Sin Marca",
+    "Categoria": "Sin categoria",
+    "Subcategoria": "Sin Categoria",
+    "TipoProducto": "Estandar",
+    "NivelTecnologia": "Tecnologia Basica",
+    "Temporada": "Verano"
+  },
+  "Sucursal": {
+    "SucursalKey": 13,
+    "NombreSucursal": "Subassembly",
+    "TipoSucursal": "Almacen",
+    "TamanoTienda": "Logisti",
+    "UbicacionKey": "Desconocido"
+  }
+}
+-----------------------------------------------------------------------------
+FactVentas
+{
+  "_id": {
+    "$oid": "69d08498009bf659c56617f0"
+  },
+  "VentaKey": 1,
+  "CantidadVendida": 1,
+  "PrecioUnitario": 2024.99,
+  "DescuentoAplicado": 0,
+  "PrecioFinal": 2024.99,
+  "IngresoTotal": 2024.99,
+  "CostoProducto": 1898.09,
+  "CostoLogistico": 10.48,
+  "MargenBruto": 126.89,
+  "MargenNeto": 116.41,
+  "Tiempo": {
+    "TiempoKey": 20110531,
+    "Fecha": "2011-05-31",
+    "Dia": 31,
+    "Semana": 23,
+    "Mes": 5,
+    "NombreMes": "Mayo",
+    "Trimestre": 2,
+    "Anio": 2011,
+    "EsFinDeSemana": false
+  },
+  "Producto": {
+    "ProductoKey": 776,
+    "CodigoProducto": "BK-M82B-42",
+    "NombreProducto": "Mountain-100 Black, 42",
+    "Marca": "Mountain-100",
+    "Categoria": "Bikes",
+    "Subcategoria": "Mountain Bikes",
+    "TipoProducto": "Alta gama",
+    "NivelTecnologia": "Tecnologia Media",
+    "Temporada": "Primavera"
+  },
+  "Cliente": {
+    "ClienteKey": 29825,
+    "CodigoCliente": "AW00029825",
+    "SegmentoCliente": "Pequeño Negocio",
+    "GrupoEdad": "18-24",
+    "Generacion": "Millennial",
+    "Genero": "Femenino",
+    "NivelIngreso": "Medio",
+    "NivelEducacion": "Tecnico",
+    "EstadoCivil": "Soltero",
+    "UbicacionKey": "Desconocido"
+  },
+  "Canal": {
+    "CanalKey": 2,
+    "TipoCanal": "Retail",
+    "Plataforma": "Tienda Física"
+  },
+  "Campania": {
+    "CampaniaKey": 1,
+    "NombreCampania": "No Discount",
+    "TipoCampania": "No Discount",
+    "DescuentoPromedio": 0,
+    "FechaInicio": "2011-05-01",
+    "FechaFin": "2014-11-30"
+  },
+  "MetodoEnvio": {
+    "MetodoEnvioKey": 5,
+    "NombreMetodoEnvio": "CARGO TRANSPORT 5",
+    "CostoBase": 8.99,
+    "CostoPorUnidad": 1.49
+  }
+}
+-----------------------------------------------------------------------------
+FactVentasCombo
+{
+  "_id": {
+    "$oid": "69d0849a009bf659c567f1d5"
+  },
+  "VentaComboKey": 1,
+  "VentaKey": 43659,
+  "CantidadProducto1": 2,
+  "CantidadProducto2": 3,
+  "IngresoTotal": 10154.97,
+  "DescuentoTotal": 0,
+  "MargenNeto": 636.37,
+  "ComboProducto": {
+    "ComboProductoKey": 4216,
+    "ProductoKey1": 773,
+    "ProductoKey2": 777
+  },
+  "Tiempo": {
+    "TiempoKey": 20110531,
+    "Fecha": "2011-05-31",
+    "Dia": 31,
+    "Semana": 23,
+    "Mes": 5,
+    "NombreMes": "Mayo",
+    "Trimestre": 2,
+    "Anio": 2011,
+    "EsFinDeSemana": false
+  }
+}

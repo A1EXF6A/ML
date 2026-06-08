@@ -1,0 +1,68 @@
+{
+    "FactVentas": {
+        "_id": "69d08498009bf659c56617f0",
+        "VentaKey": 1,
+        "CantidadVendida": 1,
+        "PrecioUnitario": 2024.99,
+        "DescuentoAplicado": 0,
+        "PrecioFinal": 2024.99,
+        "IngresoTotal": 2024.99,
+        "CostoProducto": 1898.09,
+        "CostoLogistico": 10.48,
+        "MargenBruto": 126.89,
+        "MargenNeto": 116.41,
+        "Tiempo": {
+            "TiempoKey": 20110531,
+            "Fecha": "2011-05-31",
+            "Dia": 31,
+            "Semana": 23,
+            "Mes": 5,
+            "NombreMes": "Mayo",
+            "Trimestre": 2,
+            "Anio": 2011,
+            "EsFinDeSemana": false
+        },
+        "Producto": {
+            "ProductoKey": 776,
+            "CodigoProducto": "BK-M82B-42",
+            "NombreProducto": "Mountain-100 Black, 42",
+            "Marca": "Mountain-100",
+            "Categoria": "Bikes",
+            "Subcategoria": "Mountain Bikes",
+            "TipoProducto": "Alta gama",
+            "NivelTecnologia": "Tecnologia Media",
+            "Temporada": "Primavera"
+        },
+        "Cliente": {
+            "ClienteKey": 29825,
+            "CodigoCliente": "AW00029825",
+            "SegmentoCliente": "Pequeño Negocio",
+            "GrupoEdad": "18-24",
+            "Generacion": "Millennial",
+            "Genero": "Femenino",
+            "NivelIngreso": "Medio",
+            "NivelEducacion": "Tecnico",
+            "EstadoCivil": "Soltero",
+            "UbicacionKey": "Desconocido"
+        },
+        "Canal": {
+            "CanalKey": 2,
+            "TipoCanal": "Retail",
+            "Plataforma": "Tienda Física"
+        },
+        "Campania": {
+            "CampaniaKey": 1,
+            "NombreCampania": "No Discount",
+            "TipoCampania": "No Discount",
+            "DescuentoPromedio": 0,
+            "FechaInicio": "2011-05-01",
+            "FechaFin": "2014-11-30"
+        },
+        "MetodoEnvio": {
+            "MetodoEnvioKey": 5,
+            "NombreMetodoEnvio": "CARGO TRANSPORT 5",
+            "CostoBase": 8.99,
+            "CostoPorUnidad": 1.49
+        }
+    }
+}

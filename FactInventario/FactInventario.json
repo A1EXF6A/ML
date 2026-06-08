@@ -1,0 +1,39 @@
+{
+    "FactInventario": {
+        "_id": "69d08497009bf659c564e511",
+        "InventarioKey": 1,
+        "StockInicial": 353,
+        "StockFinal": 353,
+        "Reposiciones": 0,
+        "VentasPeriodo": 0,
+        "Tiempo": {
+            "TiempoKey": 20140630,
+            "Fecha": "2014-06-30",
+            "Dia": 30,
+            "Semana": 27,
+            "Mes": 6,
+            "NombreMes": "Junio",
+            "Trimestre": 2,
+            "Anio": 2014,
+            "EsFinDeSemana": false
+        },
+        "Producto": {
+            "ProductoKey": 1,
+            "CodigoProducto": "AR-5381",
+            "NombreProducto": "Adjustable Race",
+            "Marca": "Sin Marca",
+            "Categoria": "Sin categoria",
+            "Subcategoria": "Sin Categoria",
+            "TipoProducto": "Estandar",
+            "NivelTecnologia": "Tecnologia Basica",
+            "Temporada": "Verano"
+        },
+        "Sucursal": {
+            "SucursalKey": 13,
+            "NombreSucursal": "Subassembly",
+            "TipoSucursal": "Almacen",
+            "TamanoTienda": "Logisti",
+            "UbicacionKey": "Desconocido"
+        }
+    }
+}

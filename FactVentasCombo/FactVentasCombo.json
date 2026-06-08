@@ -1,0 +1,28 @@
+{
+    "FactVentasCombo": {
+        "_id": "69d0849a009bf659c567f1d5",
+        "VentaComboKey": 1,
+        "VentaKey": 43659,
+        "CantidadProducto1": 2,
+        "CantidadProducto2": 3,
+        "IngresoTotal": 10154.97,
+        "DescuentoTotal": 0,
+        "MargenNeto": 636.37,
+        "ComboProducto": {
+            "ComboProductoKey": 4216,
+            "ProductoKey1": 773,
+            "ProductoKey2": 777
+        },
+        "Tiempo": {
+            "TiempoKey": 20110531,
+            "Fecha": "2011-05-31",
+            "Dia": 31,
+            "Semana": 23,
+            "Mes": 5,
+            "NombreMes": "Mayo",
+            "Trimestre": 2,
+            "Anio": 2011,
+            "EsFinDeSemana": false
+        }
+    }
+}

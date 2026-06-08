@@ -1,0 +1,41 @@
+{
+    "FactDistribucion": {
+        "_id": "69d08495009bf659c5621269",
+        "DistribucionKey": 1,
+        "PedidosDespachados": 2,
+        "CostoEnvioTotal": 1162.79,
+        "TiempoEntregaPromedio": 7,
+        "Tiempo": {
+            "TiempoKey": 20110531,
+            "Fecha": "2011-05-31",
+            "Dia": 31,
+            "Semana": 23,
+            "Mes": 5,
+            "NombreMes": "Mayo",
+            "Trimestre": 2,
+            "Anio": 2011,
+            "EsFinDeSemana": false
+        },
+        "Sucursal": {
+            "SucursalKey": 21418,
+            "NombreSucursal": "Accessories Network",
+            "TipoSucursal": "Tienda",
+            "TamanoTienda": "Comerci",
+            "UbicacionKey": "17431"
+        },
+        "Ubicacion": {
+            "UbicacionKey": 23,
+            "Pais": "United States",
+            "Region": "Washington",
+            "EstadoProvincia": "Washington",
+            "Ciudad": "Seattle",
+            "ZonaComercial": "Northwest"
+        },
+        "MetodoEnvio": {
+            "MetodoEnvioKey": 5,
+            "NombreMetodoEnvio": "CARGO TRANSPORT 5",
+            "CostoBase": 8.99,
+            "CostoPorUnidad": 1.49
+        }
+    }
+}

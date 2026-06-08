@@ -1,0 +1,21 @@
+{
+    "FactFabricacion": {
+        "_id": "69d08496009bf659c563fab1",
+        "FabricacionKey": 1,
+        "UnidadesFabricadas": 8,
+        "CostoFabricacion": 1637,
+        "TiempoProduccionHoras": "Desconocido",
+        "NumeroComponentes": 10,
+        "Producto": {
+            "ProductoKey": 722,
+            "CodigoProducto": "FR-R38B-58",
+            "NombreProducto": "LL Road Frame - Black, 58",
+            "Marca": "LL Road Frame",
+            "Categoria": "Components",
+            "Subcategoria": "Road Frames",
+            "TipoProducto": "Baja gama",
+            "NivelTecnologia": "Tecnologia Basica",
+            "Temporada": "Otoño"
+        }
+    }
+}
