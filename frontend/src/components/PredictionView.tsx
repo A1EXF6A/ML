@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { 
-  Box, Grid, Paper, Typography, CircularProgress, FormControl, InputLabel, 
-  Select, MenuItem, Tabs, Tab, TextField, Button, Table, TableBody, TableCell, 
+import {
+  Box, Grid, Paper, Typography, CircularProgress, FormControl, InputLabel,
+  Select, MenuItem, Tabs, Tab, TextField, Button, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, TablePagination, LinearProgress, Chip,
-  InputAdornment, IconButton
+  InputAdornment, IconButton, Tooltip, Switch, FormControlLabel, Divider
 } from '@mui/material';
-import { Play, Search, Eye, AlertCircle, RefreshCw } from 'lucide-react';
+import { Play, Search, Eye, AlertCircle, RefreshCw, Edit3, List } from 'lucide-react';
 
 interface ModelItem {
   key: string;
@@ -14,10 +14,6 @@ interface ModelItem {
   collection: string;
 }
 
-interface CollectionItem {
-  name: string;
-  count: number;
-}
 
 interface NumericFeature {
   name: string;
@@ -38,22 +34,25 @@ interface ModelFeatures {
   categorical: CategoricalFeature[];
 }
 
+interface FieldError {
+  [key: string]: string;
+}
+
 export default function PredictionView() {
   // Config state
   const [models, setModels] = useState<ModelItem[]>([]);
-  const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [selectedModel, setSelectedModel] = useState<string>('');
   const [selectedCol, setSelectedCol] = useState<string>('');
-  
+
   // Data lists & loading
   const [features, setFeatures] = useState<ModelFeatures | null>(null);
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [loadingFeatures, setLoadingFeatures] = useState(false);
   const [loadingPredict, setLoadingPredict] = useState(false);
-  
+
   // Tab control: 0 = Existing Document, 1 = Manual Input
   const [tabIndex, setTabIndex] = useState(0);
-  
+
   // Existing Document state
   const [documents, setDocuments] = useState<any[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
@@ -66,7 +65,16 @@ export default function PredictionView() {
 
   // Form input state
   const [formInputs, setFormInputs] = useState<Record<string, any>>({});
-  
+
+  // Feature selection: Set of active feature names (included in prediction)
+  const [activeFeatures, setActiveFeatures] = useState<Set<string>>(new Set());
+
+  // Manual text mode for categorical features (free text instead of dropdown)
+  const [manualCatMode, setManualCatMode] = useState<Set<string>>(new Set());
+
+  // Validation errors
+  const [fieldErrors, setFieldErrors] = useState<FieldError>({});
+
   // Prediction results state
   const [results, setResults] = useState<{
     prediction: string;
@@ -79,15 +87,10 @@ export default function PredictionView() {
     const fetchConfig = async () => {
       try {
         setLoadingConfig(true);
-        const [modelsRes, colsRes] = await Promise.all([
-          axios.get('http://localhost:8000/models'),
-          axios.get('http://localhost:8000/collections')
-        ]);
-        
+        const modelsRes = await axios.get('http://localhost:8000/models');
+
         setModels(modelsRes.data);
-        const factCols = colsRes.data.filter((c: any) => c.name.startsWith('Fact'));
-        setCollections(factCols);
-        
+
         if (modelsRes.data.length > 0) {
           const firstM = modelsRes.data[0];
           setSelectedModel(firstM.key);
@@ -105,13 +108,13 @@ export default function PredictionView() {
   // Fetch model features & collection documents when model/col changes
   useEffect(() => {
     if (!selectedModel) return;
-    
+
     const fetchModelFeatures = async () => {
       try {
         setLoadingFeatures(true);
         const res = await axios.get(`http://localhost:8000/models/${selectedModel}/features`);
         setFeatures(res.data);
-        
+
         // Initialize default form inputs
         const initInputs: Record<string, any> = {};
         res.data.numeric.forEach((nf: NumericFeature) => {
@@ -121,6 +124,15 @@ export default function PredictionView() {
           initInputs[cf.name] = cf.default;
         });
         setFormInputs(initInputs);
+
+        // By default all features are active
+        const allNames = new Set<string>([
+          ...res.data.numeric.map((nf: NumericFeature) => nf.name),
+          ...res.data.categorical.map((cf: CategoricalFeature) => cf.name)
+        ]);
+        setActiveFeatures(allNames);
+        setManualCatMode(new Set());
+        setFieldErrors({});
         setResults(null);
         setSelectedDocId('');
       } catch (error) {
@@ -172,7 +184,7 @@ export default function PredictionView() {
 
   const handleSelectDoc = (doc: any) => {
     setSelectedDocId(doc._id);
-    
+
     // Flatten nested structure to populate form fields
     const flattenObj = (obj: any, prefix = ''): Record<string, any> => {
       let flat: Record<string, any> = {};
@@ -181,7 +193,6 @@ export default function PredictionView() {
         const keyName = prefix ? `${prefix}.${k}` : k;
         if (typeof val === 'object' && val !== null && !val.$oid && !val.$date) {
           Object.assign(flat, flattenObj(val, keyName));
-          // also store flat key
           flat[k] = val;
         } else {
           flat[keyName] = val;
@@ -190,9 +201,9 @@ export default function PredictionView() {
       }
       return flat;
     };
-    
+
     const flatDoc = flattenObj(doc);
-    
+
     // Fill form inputs
     const updatedInputs = { ...formInputs };
     if (features) {
@@ -208,7 +219,8 @@ export default function PredictionView() {
       });
     }
     setFormInputs(updatedInputs);
-    
+    setFieldErrors({});
+
     // Auto switch to manual tab for editing/reviewing or just predicting
     setTabIndex(1);
   };
@@ -218,15 +230,85 @@ export default function PredictionView() {
       ...prev,
       [name]: value
     }));
+
+    // Validate numeric ranges on change
+    if (features) {
+      const nf = features.numeric.find(f => f.name === name);
+      if (nf !== undefined) {
+        const num = Number(value);
+        if (value === '' || isNaN(num)) {
+          setFieldErrors(prev => ({ ...prev, [name]: 'Ingrese un número válido' }));
+        } else if (num < nf.min || num > nf.max) {
+          setFieldErrors(prev => ({ ...prev, [name]: `Fuera de rango [${nf.min}, ${nf.max}]` }));
+        } else {
+          setFieldErrors(prev => {
+            const next = { ...prev };
+            delete next[name];
+            return next;
+          });
+        }
+      }
+    }
+  };
+
+  const toggleFeature = (name: string) => {
+    setActiveFeatures(prev => {
+      const next = new Set(prev);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  };
+
+  const toggleManualMode = (name: string) => {
+    setManualCatMode(prev => {
+      const next = new Set(prev);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  };
+
+  const selectAllFeatures = () => {
+    if (!features) return;
+    const all = new Set<string>([
+      ...features.numeric.map(nf => nf.name),
+      ...features.categorical.map(cf => cf.name)
+    ]);
+    setActiveFeatures(all);
+  };
+
+  const clearAllFeatures = () => {
+    setActiveFeatures(new Set());
   };
 
   const handlePredict = async () => {
+    // Build filtered document using only active features
+    const filteredDoc: Record<string, any> = {};
+    for (const key of Object.keys(formInputs)) {
+      if (activeFeatures.has(key)) {
+        filteredDoc[key] = formInputs[key];
+      }
+    }
+
+    // Check for validation errors on active numeric features
+    const activeErrors = Object.keys(fieldErrors).filter(k => activeFeatures.has(k));
+    if (activeErrors.length > 0) {
+      return; // Don't predict if there are errors
+    }
+
     try {
       setLoadingPredict(true);
       const res = await axios.post('http://localhost:8000/predict', {
         model_key: selectedModel,
         collection: selectedCol,
-        document: formInputs,
+        document: filteredDoc,
         is_manual: selectedDocId === ''
       });
       setResults(res.data);
@@ -239,7 +321,13 @@ export default function PredictionView() {
 
   if (loadingConfig) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh"
+        }}>
         <CircularProgress sx={{ color: '#6366f1' }} />
       </Box>
     );
@@ -259,23 +347,31 @@ export default function PredictionView() {
     return String(curr);
   };
 
+  const activeCount = activeFeatures.size;
+  const totalCount = features ? features.numeric.length + features.categorical.length : 0;
+  const hasErrors = Object.keys(fieldErrors).some(k => activeFeatures.has(k));
+
   return (
     <Box sx={{ animation: 'fadeIn 0.5s ease', pb: 5 }}>
       <Typography variant="h4" sx={{ fontFamily: 'var(--font-title)', fontWeight: 700, mb: 4, color: '#ffffff' }}>
         Inferencia y Predicción
       </Typography>
-
       <Grid container spacing={4}>
         {/* Left Input Configuration Column */}
-        <Grid item xs={12} lg={7}>
-          <Box display="flex" flexDirection="column" gap={3}>
+        <Grid size={{ xs: 12, lg: 7 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 3
+            }}>
             {/* Step 1: Selector */}
             <Paper className="glass-panel" sx={{ p: 3 }}>
               <Typography variant="subtitle1" sx={{ color: '#ffffff', fontWeight: 700, mb: 2, fontFamily: 'var(--font-title)' }}>
                 1. Selección de Modelo y Colección
               </Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
                     <InputLabel id="model-select-label" sx={{ color: 'var(--text-secondary)' }}>Modelo</InputLabel>
                     <Select
@@ -283,8 +379,8 @@ export default function PredictionView() {
                       value={selectedModel}
                       label="Modelo"
                       onChange={(e) => handleModelChange(e.target.value)}
-                      sx={{ 
-                        color: '#ffffff', 
+                      sx={{
+                        color: '#ffffff',
                         '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' },
                         '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(99, 102, 241, 0.4)' },
                         '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--primary)' }
@@ -296,7 +392,7 @@ export default function PredictionView() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small" disabled>
                     <InputLabel id="col-select-label" sx={{ color: 'var(--text-secondary)' }}>Colección Asignada</InputLabel>
                     <Select
@@ -314,11 +410,11 @@ export default function PredictionView() {
 
             {/* Step 2: Tabbed Inputs Selector */}
             <Paper className="glass-panel" sx={{ overflow: 'hidden' }}>
-              <Tabs 
-                value={tabIndex} 
-                onChange={(e, val) => setTabIndex(val)}
+              <Tabs
+                value={tabIndex}
+                onChange={(_e, val) => setTabIndex(val)}
                 variant="fullWidth"
-                sx={{ 
+                sx={{
                   borderBottom: '1px solid rgba(255,255,255,0.08)',
                   background: 'rgba(0,0,0,0.2)',
                   '.MuiTab-root': { color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'none' },
@@ -331,15 +427,32 @@ export default function PredictionView() {
               </Tabs>
 
               {loadingFeatures ? (
-                <Box display="flex" justifyContent="center" alignItems="center" p={5}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    p: 5
+                  }}>
                   <CircularProgress size={30} sx={{ color: '#6366f1' }} />
                 </Box>
               ) : (
                 <Box sx={{ p: 3 }}>
                   {/* Tab 0: Document Table */}
                   {tabIndex === 0 && (
-                    <Box display="flex" flexDirection="column" gap={2}>
-                      <Box display="flex" flexWrap="wrap" gap={2} alignItems="center">
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2
+                      }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 2,
+                          alignItems: "center"
+                        }}>
                         <FormControl size="small" sx={{ minWidth: 150 }}>
                           <Select
                             value={searchKey}
@@ -352,26 +465,28 @@ export default function PredictionView() {
                             <MenuItem value="Tiempo.Fecha">Fecha (AAAA-MM-DD)</MenuItem>
                           </Select>
                         </FormControl>
-                        <TextField 
+                        <TextField
                           size="small"
                           placeholder="Buscar registro..."
                           value={searchValue}
                           onChange={(e) => setSearchValue(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && fetchDocuments()}
-                          InputProps={{
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                <IconButton onClick={fetchDocuments} edge="end" sx={{ color: 'var(--text-secondary)' }}>
-                                  <Search size={16} />
-                                </IconButton>
-                              </InputAdornment>
-                            ),
-                            sx: { color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }
+                          slotProps={{
+                            input: {
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <IconButton onClick={fetchDocuments} edge="end" sx={{ color: 'var(--text-secondary)' }}>
+                                    <Search size={16} />
+                                  </IconButton>
+                                </InputAdornment>
+                              ),
+                              sx: { color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }
+                            }
                           }}
                           sx={{ flexGrow: 1 }}
                         />
-                        <Button 
-                          variant="outlined" 
+                        <Button
+                          variant="outlined"
                           onClick={() => { setSearchValue(''); fetchDocuments(); }}
                           sx={{ color: '#ffffff', borderColor: 'var(--glass-border)', textTransform: 'none' }}
                         >
@@ -380,7 +495,12 @@ export default function PredictionView() {
                       </Box>
 
                       {loadingDocs ? (
-                        <Box display="flex" justifyContent="center" p={5}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            p: 5
+                          }}>
                           <CircularProgress size={24} sx={{ color: '#6366f1' }} />
                         </Box>
                       ) : (
@@ -398,7 +518,7 @@ export default function PredictionView() {
                               {documents.map((doc) => (
                                 <TableRow key={doc._id} hover sx={{ '& td': { borderBottom: '1px solid rgba(255,255,255,0.04)' } }}>
                                   <TableCell sx={{ color: '#ffffff', fontWeight: 600 }}>
-                                    {getDocDisplayVal(doc, 'Producto.NombreProducto') !== 'N/A' 
+                                    {getDocDisplayVal(doc, 'Producto.NombreProducto') !== 'N/A'
                                       ? getDocDisplayVal(doc, 'Producto.NombreProducto')
                                       : `Registro #${getDocDisplayVal(doc, 'AbastecimientoKey') || getDocDisplayVal(doc, 'DistribucionKey') || getDocDisplayVal(doc, 'InventarioKey') || getDocDisplayVal(doc, 'VentaKey') || doc._id}`}
                                   </TableCell>
@@ -411,7 +531,7 @@ export default function PredictionView() {
                                     {doc.CostoEnvioTotal ? ` | Envió: $${doc.CostoEnvioTotal}` : ''}
                                   </TableCell>
                                   <TableCell align="center">
-                                    <IconButton 
+                                    <IconButton
                                       onClick={() => handleSelectDoc(doc)}
                                       sx={{ color: 'var(--primary)' }}
                                       size="small"
@@ -432,12 +552,12 @@ export default function PredictionView() {
                           </Table>
                         </TableContainer>
                       )}
-                      
+
                       <TablePagination
                         component="div"
                         count={docTotal}
                         page={docPage}
-                        onPageChange={(e, newPage) => setDocPage(newPage)}
+                        onPageChange={(_e, newPage) => setDocPage(newPage)}
                         rowsPerPage={docRowsPerPage}
                         onRowsPerPageChange={(e) => {
                           setDocRowsPerPage(parseInt(e.target.value, 10));
@@ -450,87 +570,302 @@ export default function PredictionView() {
                     </Box>
                   )}
 
-                  {/* Tab 1: Form Inputs */}
+                  {/* Tab 1: Form Inputs with Feature Selection */}
                   {tabIndex === 1 && features && (
-                    <Box display="flex" flexDirection="column" gap={3}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 3
+                      }}>
                       {selectedDocId && (
-                        <Chip 
+                        <Chip
                           label={`Cargado desde Registro MongoDB (ID: ${selectedDocId.slice(-8)})`}
                           color="primary"
                           onDelete={() => setSelectedDocId('')}
-                          sx={{ 
-                            alignSelf: 'start', 
-                            background: 'rgba(99, 102, 241, 0.12)', 
-                            color: 'var(--primary)', 
+                          sx={{
+                            alignSelf: 'start',
+                            background: 'rgba(99, 102, 241, 0.12)',
+                            color: 'var(--primary)',
                             border: '1px solid rgba(99, 102, 241, 0.2)',
                             fontWeight: 600
                           }}
                         />
                       )}
-                      
-                      <Grid container spacing={2}>
-                        {/* Categorical Inputs */}
-                        {features.categorical.map((cf) => (
-                          <Grid item xs={12} sm={6} key={cf.name}>
-                            <FormControl fullWidth size="small">
-                              <InputLabel sx={{ color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
-                                {cf.name.replace('_P1', ' (Prod 1)').replace('_P2', ' (Prod 2)')}
-                              </InputLabel>
-                              <Select
-                                value={formInputs[cf.name] || ''}
-                                label={cf.name}
-                                onChange={(e) => handleInputChange(cf.name, e.target.value)}
-                                sx={{ color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }}
-                              >
-                                {cf.categories.map((cat) => (
-                                  <MenuItem key={cat} value={cat}>{cat}</MenuItem>
-                                ))}
-                              </Select>
-                            </FormControl>
-                          </Grid>
-                        ))}
 
-                        {/* Numeric Inputs */}
-                        {features.numeric.map((nf) => (
-                          <Grid item xs={12} sm={6} key={nf.name}>
-                            <TextField
-                              fullWidth
-                              size="small"
-                              label={nf.name.replace('_P1', ' (Prod 1)').replace('_P2', ' (Prod 2)')}
-                              type="number"
-                              value={formInputs[nf.name] !== undefined ? formInputs[nf.name] : ''}
-                              onChange={(e) => handleInputChange(nf.name, e.target.value === '' ? '' : Number(e.target.value))}
-                              InputLabelProps={{ shrink: true }}
-                              InputProps={{ sx: { color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } } }}
-                              helperText={`Intervalo: [${nf.min}, ${nf.max}]`}
-                              FormHelperTextProps={{ sx: { color: 'var(--text-muted)', fontSize: '0.65rem' } }}
-                            />
-                          </Grid>
-                        ))}
-                      </Grid>
-
-                      {/* Run Inference Button */}
-                      <Button
-                        variant="contained"
-                        onClick={handlePredict}
-                        disabled={loadingPredict}
-                        startIcon={loadingPredict ? <RefreshCw className="animate-spin" /> : <Play size={16} />}
-                        sx={{ 
-                          alignSelf: 'center', 
-                          background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
-                          fontWeight: 700, 
-                          px: 4, 
-                          py: 1.2, 
-                          borderRadius: '30px', 
-                          textTransform: 'none',
-                          boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)',
-                          '&:hover': {
-                            boxShadow: '0 4px 25px rgba(99, 102, 241, 0.6)',
-                          }
+                      {/* Feature Selection Header */}
+                      <Box
+                        sx={{
+                          background: 'rgba(99,102,241,0.07)',
+                          border: '1px solid rgba(99,102,241,0.18)',
+                          borderRadius: '10px',
+                          p: 2
                         }}
                       >
-                        {loadingPredict ? 'Procesando...' : 'Ejecutar Inferencia'}
-                      </Button>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            mb: 1
+                          }}>
+                          <Typography variant="subtitle2" sx={{ color: '#ffffff', fontWeight: 700 }}>
+                            Selección de Características
+                          </Typography>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 1
+                            }}>
+                            <Chip
+                              label={`${activeCount} / ${totalCount} activas`}
+                              size="small"
+                              sx={{
+                                background: activeCount === totalCount ? 'rgba(16,185,129,0.15)' : 'rgba(99,102,241,0.15)',
+                                color: activeCount === totalCount ? '#10b981' : 'var(--primary)',
+                                fontWeight: 700,
+                                fontSize: '0.72rem'
+                              }}
+                            />
+                            <Button
+                              size="small"
+                              variant="text"
+                              onClick={selectAllFeatures}
+                              sx={{ color: '#10b981', textTransform: 'none', fontSize: '0.72rem', minWidth: 0, px: 1 }}
+                            >
+                              Todas
+                            </Button>
+                            <Button
+                              size="small"
+                              variant="text"
+                              onClick={clearAllFeatures}
+                              sx={{ color: '#ef4444', textTransform: 'none', fontSize: '0.72rem', minWidth: 0, px: 1 }}
+                            >
+                              Ninguna
+                            </Button>
+                          </Box>
+                        </Box>
+                        <Typography variant="caption" sx={{ color: 'var(--text-secondary)' }}>
+                          Activa o desactiva las características que deseas incluir en la predicción. Las desactivadas se excluirán del modelo.
+                        </Typography>
+                      </Box>
+
+                      {/* Categorical Features Section */}
+                      {features.categorical.length > 0 && (
+                        <Box>
+                          <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, mb: 1.5, display: 'block' }}>
+                            Variables Categóricas
+                          </Typography>
+                          <Grid container spacing={2}>
+                            {features.categorical.map((cf) => {
+                              const isActive = activeFeatures.has(cf.name);
+                              const isManual = manualCatMode.has(cf.name);
+                              const label = cf.name.replace('_P1', ' (Prod 1)').replace('_P2', ' (Prod 2)');
+                              return (
+                                <Grid size={{ xs: 12, sm: 6 }} key={cf.name}>
+                                  <Box
+                                    sx={{
+                                      border: `1px solid ${isActive ? 'rgba(99,102,241,0.3)' : 'rgba(255,255,255,0.06)'}`,
+                                      borderRadius: '8px',
+                                      p: 1.5,
+                                      background: isActive ? 'rgba(99,102,241,0.05)' : 'rgba(0,0,0,0.15)',
+                                      transition: 'all 0.2s ease',
+                                      opacity: isActive ? 1 : 0.55
+                                    }}
+                                  >
+                                    {/* Toggle header row */}
+                                    <Box
+                                      sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        mb: isActive ? 1 : 0
+                                      }}>
+                                      <FormControlLabel
+                                        control={
+                                          <Switch
+                                            checked={isActive}
+                                            onChange={() => toggleFeature(cf.name)}
+                                            size="small"
+                                            sx={{
+                                              '& .MuiSwitch-switchBase.Mui-checked': { color: 'var(--primary)' },
+                                              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: 'var(--primary)' }
+                                            }}
+                                          />
+                                        }
+                                        label={
+                                          <Typography variant="caption" sx={{ color: isActive ? '#ffffff' : 'var(--text-muted)', fontWeight: 600 }}>
+                                            {label}
+                                          </Typography>
+                                        }
+                                        sx={{ m: 0 }}
+                                      />
+                                      {isActive && (
+                                        <Tooltip title={isManual ? 'Cambiar a lista desplegable' : 'Escribir valor manualmente'}>
+                                          <IconButton
+                                            size="small"
+                                            onClick={() => toggleManualMode(cf.name)}
+                                            sx={{ color: isManual ? 'var(--primary)' : 'var(--text-muted)', p: 0.3 }}
+                                          >
+                                            {isManual ? <List size={14} /> : <Edit3 size={14} />}
+                                          </IconButton>
+                                        </Tooltip>
+                                      )}
+                                    </Box>
+
+                                    {/* Input field (only when active) */}
+                                    {isActive && (
+                                      isManual ? (
+                                        <TextField
+                                          fullWidth
+                                          size="small"
+                                          placeholder={`Escribir valor...`}
+                                          value={formInputs[cf.name] || ''}
+                                          onChange={(e) => handleInputChange(cf.name, e.target.value)}
+                                          helperText={`Categorías válidas: ${cf.categories.slice(0, 4).join(', ')}${cf.categories.length > 4 ? '...' : ''}`}
+                                          slotProps={{
+                                            input: { sx: { color: '#ffffff', fontSize: '0.82rem', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } } },
+                                            formHelperText: { sx: { color: 'var(--text-muted)', fontSize: '0.62rem' } }
+                                          }}
+                                        />
+                                      ) : (
+                                        <FormControl fullWidth size="small">
+                                          <Select
+                                            value={formInputs[cf.name] || ''}
+                                            onChange={(e) => handleInputChange(cf.name, e.target.value)}
+                                            sx={{ color: '#ffffff', fontSize: '0.82rem', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }}
+                                          >
+                                            {cf.categories.map((cat) => (
+                                              <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+                                            ))}
+                                          </Select>
+                                        </FormControl>
+                                      )
+                                    )}
+                                  </Box>
+                                </Grid>
+                              );
+                            })}
+                          </Grid>
+                        </Box>
+                      )}
+
+                      <Divider sx={{ borderColor: 'rgba(255,255,255,0.07)' }} />
+
+                      {/* Numeric Features Section */}
+                      {features.numeric.length > 0 && (
+                        <Box>
+                          <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, mb: 1.5, display: 'block' }}>
+                            Variables Numéricas
+                          </Typography>
+                          <Grid container spacing={2}>
+                            {features.numeric.map((nf) => {
+                              const isActive = activeFeatures.has(nf.name);
+                              const label = nf.name.replace('_P1', ' (Prod 1)').replace('_P2', ' (Prod 2)');
+                              const hasError = !!fieldErrors[nf.name] && isActive;
+                              return (
+                                <Grid size={{ xs: 12, sm: 6 }} key={nf.name}>
+                                  <Box
+                                    sx={{
+                                      border: `1px solid ${hasError ? 'rgba(239,68,68,0.4)' : isActive ? 'rgba(99,102,241,0.3)' : 'rgba(255,255,255,0.06)'}`,
+                                      borderRadius: '8px',
+                                      p: 1.5,
+                                      background: hasError ? 'rgba(239,68,68,0.04)' : isActive ? 'rgba(99,102,241,0.05)' : 'rgba(0,0,0,0.15)',
+                                      transition: 'all 0.2s ease',
+                                      opacity: isActive ? 1 : 0.55
+                                    }}
+                                  >
+                                    <Box
+                                      sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        mb: isActive ? 1 : 0
+                                      }}>
+                                      <FormControlLabel
+                                        control={
+                                          <Switch
+                                            checked={isActive}
+                                            onChange={() => toggleFeature(nf.name)}
+                                            size="small"
+                                            sx={{
+                                              '& .MuiSwitch-switchBase.Mui-checked': { color: 'var(--primary)' },
+                                              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: 'var(--primary)' }
+                                            }}
+                                          />
+                                        }
+                                        label={
+                                          <Typography variant="caption" sx={{ color: isActive ? '#ffffff' : 'var(--text-muted)', fontWeight: 600 }}>
+                                            {label}
+                                          </Typography>
+                                        }
+                                        sx={{ m: 0 }}
+                                      />
+                                    </Box>
+
+                                    {isActive && (
+                                      <TextField
+                                        fullWidth
+                                        size="small"
+                                        type="number"
+                                        value={formInputs[nf.name] !== undefined ? formInputs[nf.name] : ''}
+                                        onChange={(e) => handleInputChange(nf.name, e.target.value === '' ? '' : Number(e.target.value))}
+                                        error={hasError}
+                                        helperText={hasError ? fieldErrors[nf.name] : `Intervalo: [${nf.min}, ${nf.max}]  |  Media: ${nf.mean}`}
+                                        slotProps={{
+                                          input: { sx: { color: '#ffffff', fontSize: '0.82rem', '.MuiOutlinedInput-notchedOutline': { borderColor: hasError ? '#ef4444' : 'var(--glass-border)' } } },
+                                          inputLabel: { shrink: true },
+                                          formHelperText: { sx: { color: hasError ? '#ef4444' : 'var(--text-muted)', fontSize: '0.62rem' } }
+                                        }}
+                                      />
+                                    )}
+                                  </Box>
+                                </Grid>
+                              );
+                            })}
+                          </Grid>
+                        </Box>
+                      )}
+
+                      {/* Run Inference Button */}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          gap: 1,
+                          mt: 1
+                        }}>
+                        {hasErrors && (
+                          <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 600 }}>
+                            ⚠ Corrija los errores de validación antes de predecir.
+                          </Typography>
+                        )}
+                        {activeCount === 0 && (
+                          <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 600 }}>
+                            ⚠ Seleccione al menos una característica para predecir.
+                          </Typography>
+                        )}
+                        <Button
+                          variant="contained"
+                          onClick={handlePredict}
+                          disabled={loadingPredict || hasErrors || activeCount === 0}
+                          startIcon={loadingPredict ? <RefreshCw className="animate-spin" /> : <Play size={16} />}
+                          sx={{
+                            background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                            fontWeight: 700,
+                            px: 4,
+                            py: 1.2,
+                            borderRadius: '30px',
+                            textTransform: 'none',
+                            boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)',
+                            '&:hover': {
+                              boxShadow: '0 4px 25px rgba(99, 102, 241, 0.6)',
+                            }
+                          }}
+                        >
+                          {loadingPredict ? 'Procesando...' : `Ejecutar Inferencia (${activeCount} vars)`}
+                        </Button>
+                      </Box>
                     </Box>
                   )}
                 </Box>
@@ -540,7 +875,7 @@ export default function PredictionView() {
         </Grid>
 
         {/* Right Output Results Column */}
-        <Grid item xs={12} lg={5}>
+        <Grid size={{ xs: 12, lg: 5 }}>
           {loadingPredict ? (
             <Paper className="glass-panel" sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
               <CircularProgress sx={{ color: '#6366f1', mb: 3 }} />
@@ -552,7 +887,12 @@ export default function PredictionView() {
               </Typography>
             </Paper>
           ) : results ? (
-            <Box display="flex" flexDirection="column" gap={3}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 3
+              }}>
               {/* Output Probability Panel */}
               <Paper className="glass-panel" sx={{ p: 4 }}>
                 <Typography variant="subtitle2" sx={{ color: 'var(--text-secondary)', fontWeight: 600, mb: 1, textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -561,16 +901,26 @@ export default function PredictionView() {
                 <Typography variant="h3" sx={{ fontWeight: 800, color: '#ffffff', mb: 4, fontFamily: 'var(--font-title)', textShadow: '0 0 20px rgba(99, 102, 241, 0.3)' }}>
                   {results.prediction}
                 </Typography>
-                
+
                 <Typography variant="subtitle2" sx={{ color: '#ffffff', fontWeight: 700, mb: 2 }}>
                   Probabilidades por Clase:
                 </Typography>
-                <Box display="flex" flexDirection="column" gap={2}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2
+                  }}>
                   {Object.entries(results.probabilities).map(([cls, prob]) => {
                     const isWinner = cls === results.prediction;
                     return (
                       <Box key={cls}>
-                        <Box display="flex" justifyContent="space-between" sx={{ mb: 0.5 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            mb: 0.5
+                          }}>
                           <Typography variant="body2" sx={{ color: isWinner ? '#ffffff' : 'var(--text-secondary)', fontWeight: isWinner ? 700 : 500 }}>
                             {cls}
                           </Typography>
@@ -578,15 +928,15 @@ export default function PredictionView() {
                             {(prob * 100).toFixed(1)}%
                           </Typography>
                         </Box>
-                        <LinearProgress 
-                          variant="determinate" 
-                          value={prob * 100} 
-                          sx={{ 
-                            height: 6, 
+                        <LinearProgress
+                          variant="determinate"
+                          value={prob * 100}
+                          sx={{
+                            height: 6,
                             borderRadius: '3px',
                             background: 'rgba(255,255,255,0.05)',
                             '.MuiLinearProgress-bar': {
-                              background: isWinner 
+                              background: isWinner
                                 ? 'linear-gradient(90deg, var(--primary), #10b981)'
                                 : 'var(--text-muted)'
                             }
@@ -607,15 +957,25 @@ export default function PredictionView() {
                   Muestra la contribución e impacto local de las variables clave en la decisión de la red neuronal.
                 </Typography>
 
-                <Box display="flex" flexDirection="column" gap={2.5}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2.5
+                  }}>
                   {results.explanations.slice(0, 7).map((exp, idx) => {
                     const isPositive = exp.impact >= 0;
-                    const maxImpact = Math.max(...results.explanations.map(e => Math.abs(e.impact))) || 0.1;
+                    const maxImpact = Math.max(...results.explanations.map((e: any) => Math.abs(e.impact))) || 0.1;
                     const percent = Math.min(100, (Math.abs(exp.impact) / maxImpact) * 100);
-                    
+
                     return (
                       <Box key={idx}>
-                        <Box display="flex" justifyContent="space-between" sx={{ mb: 0.5 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            mb: 0.5
+                          }}>
                           <Typography variant="body2" sx={{ color: '#ffffff', fontWeight: 600, fontSize: '0.85rem' }}>
                             {exp.feature} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({exp.value})</span>
                           </Typography>
@@ -623,7 +983,12 @@ export default function PredictionView() {
                             {isPositive ? '+' : ''}{(exp.impact * 100).toFixed(2)}%
                           </Typography>
                         </Box>
-                        <Box display="flex" alignItems="center" gap={1}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1
+                          }}>
                           <Box sx={{ width: '50%', display: 'flex', justifyContent: 'flex-end', pr: 0.5 }}>
                             {!isPositive && (
                               <Box sx={{ width: `${percent}%`, height: 8, background: 'linear-gradient(270deg, #ef4444, rgba(239, 68, 68, 0.2))', borderRadius: '4px' }} />
@@ -643,8 +1008,8 @@ export default function PredictionView() {
             </Box>
           ) : (
             <Paper className="glass-panel" sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.1)' }}>
-              <AlertCircle size={40} color="var(--text-muted)" sx={{ mb: 2 }} />
-              <Typography variant="subtitle1" sx={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+              <AlertCircle size={40} color="var(--text-muted)" />
+              <Typography variant="subtitle1" sx={{ color: 'var(--text-secondary)', fontWeight: 600, mt: 2 }}>
                 Esperando Inferencia
               </Typography>
               <Typography variant="caption" sx={{ color: 'var(--text-muted)', textAlign: 'center', px: 3, mt: 0.5 }}>

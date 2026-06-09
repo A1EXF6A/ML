@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { 
   Box, Paper, Typography, CircularProgress, TextField, FormControl, 
   InputLabel, Select, MenuItem, Table, TableBody, TableCell, TableContainer, 
   TableHead, TableRow, TablePagination, Button, InputAdornment, IconButton, Chip 
 } from '@mui/material';
-import { Search, Download, Trash2, Calendar, FileSpreadsheet } from 'lucide-react';
+import { Search, Download, FileSpreadsheet } from 'lucide-react';
 
 interface HistoryItem {
   _id: string;
@@ -14,7 +14,7 @@ interface HistoryItem {
   display_name: string;
   collection: string;
   prediction: string;
-  probabilities: Dict<string, number>;
+  probabilities: Record<string, number>;
   is_manual: boolean;
 }
 
@@ -82,9 +82,14 @@ export default function HistoryView() {
       <Typography variant="h4" sx={{ fontFamily: 'var(--font-title)', fontWeight: 700, mb: 4, color: '#ffffff' }}>
         Historial de Predicciones
       </Typography>
-
       <Paper className="glass-panel" sx={{ p: 3, mb: 4 }}>
-        <Box display="flex" flexWrap="wrap" gap={2} alignItems="center">
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 2,
+            alignItems: "center"
+          }}>
           {/* Search */}
           <TextField
             size="small"
@@ -92,15 +97,17 @@ export default function HistoryView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchHistory()}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={fetchHistory} edge="end" sx={{ color: 'var(--text-secondary)' }}>
-                    <Search size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ),
-              sx: { color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={fetchHistory} edge="end" sx={{ color: 'var(--text-secondary)' }}>
+                      <Search size={16} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+                sx: { color: '#ffffff', '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--glass-border)' } }
+              }
             }}
             sx={{ flexGrow: 1, minWidth: 250 }}
           />
@@ -172,9 +179,14 @@ export default function HistoryView() {
           </Button>
         </Box>
       </Paper>
-
       {loading ? (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="40vh">
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            minHeight: "40vh"
+          }}>
           <CircularProgress sx={{ color: '#6366f1' }} />
         </Box>
       ) : (
@@ -194,7 +206,7 @@ export default function HistoryView() {
               <TableBody>
                 {history.map((item) => {
                   const dateStr = new Date(item.timestamp).toLocaleString();
-                  const maxProb = Math.max(...Object.values(item.probabilities));
+                  const maxProb = Math.max(...Object.values(item.probabilities).map(Number));
                   
                   return (
                     <TableRow key={item._id} hover sx={{ '& td': { borderBottom: '1px solid rgba(255,255,255,0.04)' } }}>

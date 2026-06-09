@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { 
   Box, Grid, Paper, Typography, CircularProgress, List, ListItem, ListItemButton, 
@@ -73,7 +73,13 @@ export default function CollectionsView() {
 
   if (loadingList) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh"
+        }}>
         <CircularProgress sx={{ color: '#6366f1' }} />
       </Box>
     );
@@ -95,10 +101,9 @@ export default function CollectionsView() {
       >
         Estructura de Datos (MongoDB)
       </Typography>
-
       <Grid container spacing={4}>
         {/* Left Side: Collections List */}
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Paper className="glass-panel" sx={{ p: 2, background: 'var(--glass-bg)', maxHeight: '70vh', overflowY: 'auto' }}>
             <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 700, p: 2, borderBottom: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-title)' }}>
               Colecciones Disponibles
@@ -123,11 +128,13 @@ export default function CollectionsView() {
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Database size={20} color={selectedCol === col.name ? '#6366f1' : '#9ca3af'} />
                     </ListItemIcon>
-                    <ListItemText 
+                    <ListItemText
                       primary={col.name}
                       secondary={`${col.count.toLocaleString()} documentos`}
-                      primaryTypographyProps={{ sx: { color: '#ffffff', fontWeight: 600, fontSize: '0.95rem' } }}
-                      secondaryTypographyProps={{ sx: { color: 'var(--text-secondary)', fontSize: '0.8rem' } }}
+                      slotProps={{
+                        primary: { sx: { color: '#ffffff', fontWeight: 600, fontSize: '0.95rem' } },
+                        secondary: { sx: { color: 'var(--text-secondary)', fontSize: '0.8rem' } }
+                      }}
                     />
                   </ListItemButton>
                 </ListItem>
@@ -137,18 +144,34 @@ export default function CollectionsView() {
         </Grid>
 
         {/* Right Side: Schema Details */}
-        <Grid item xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           {loadingSchema ? (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                minHeight: "50vh"
+              }}>
               <CircularProgress sx={{ color: '#6366f1' }} />
             </Box>
           ) : schema ? (
-            <Box display="flex" flexDirection="column" gap={3}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 3
+              }}>
               {/* Stat Summary Cards */}
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><Layers size={22} color="#6366f1" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><Layers size={22} color="#6366f1" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-title)' }}>
                       {schema.fields.length}
                     </Typography>
@@ -157,9 +180,14 @@ export default function CollectionsView() {
                     </Typography>
                   </Paper>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><Binary size={22} color="#0ea5e9" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><Binary size={22} color="#0ea5e9" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-title)' }}>
                       {schema.numeric_count}
                     </Typography>
@@ -168,9 +196,14 @@ export default function CollectionsView() {
                     </Typography>
                   </Paper>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><Tags size={22} color="#10b981" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><Tags size={22} color="#10b981" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-title)' }}>
                       {schema.categorical_count}
                     </Typography>

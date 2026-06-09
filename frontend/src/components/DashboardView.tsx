@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { 
   Box, Grid, Paper, Typography, CircularProgress, Card, CardContent 
@@ -72,7 +72,13 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh"
+        }}>
         <CircularProgress sx={{ color: '#6366f1' }} />
       </Box>
     );
@@ -129,11 +135,10 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
       >
         Dashboard Principal
       </Typography>
-
       {/* KPI Cards Grid */}
       <Grid container spacing={3} sx={{ mb: 5 }}>
         {kpis.map((kpi, idx) => (
-          <Grid item xs={12} sm={6} md={3} key={idx}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
             <Card 
               className="glass-panel glass-panel-hover"
               onClick={() => onNavigate(kpi.view)}
@@ -159,7 +164,13 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
               }}
             >
               <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
-                <Box display="flex" justifyContent="space-between" alignItems="start" sx={{ mb: 2 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "start",
+                    mb: 2
+                  }}>
                   <Box>{kpi.icon}</Box>
                   <ArrowUpRight size={18} color="#6b7280" />
                 </Box>
@@ -177,7 +188,6 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
           </Grid>
         ))}
       </Grid>
-
       {/* Main Section */}
       <Grid container spacing={4}>
         {/* Model summary list */}
@@ -186,21 +196,25 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
             <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 700, mb: 3, fontFamily: 'var(--font-title)' }}>
               Modelos de Machine Learning
             </Typography>
-            <Box display="flex" flexDirection="column" gap={2}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2
+              }}>
               {stats.models.map((model) => (
-                <Box 
+                <Box
                   key={model.key}
-                  display="flex" 
-                  justifyContent="space-between" 
-                  alignItems="center"
-                  sx={{ 
-                    p: 2, 
-                    borderRadius: '12px', 
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    p: 2,
+                    borderRadius: '12px',
                     background: 'rgba(255,255,255,0.02)',
                     border: '1px solid rgba(255,255,255,0.05)',
                     '&:hover': { background: 'rgba(255,255,255,0.04)' }
-                  }}
-                >
+                  }}>
                   <Box>
                     <Typography variant="subtitle2" sx={{ color: '#ffffff', fontWeight: 600 }}>
                       {model.display_name}
@@ -209,7 +223,12 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
                       Clasificador de Red Neuronal
                     </Typography>
                   </Box>
-                  <Box display="flex" alignItems="center" gap={1}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1
+                    }}>
                     <CheckCircle2 size={16} color="#10b981" />
                     <Typography variant="subtitle2" sx={{ color: '#10b981', fontWeight: 700 }}>
                       {(model.accuracy * 100).toFixed(1)}% Acc
@@ -227,21 +246,25 @@ export default function DashboardView({ onNavigate }: { onNavigate: (view: strin
             <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 700, mb: 3, fontFamily: 'var(--font-title)' }}>
               Detalles de Colecciones MongoDB
             </Typography>
-            <Box display="flex" flexDirection="column" gap={2}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2
+              }}>
               {stats.collections.map((col) => (
-                <Box 
+                <Box
                   key={col.name}
-                  display="flex" 
-                  justifyContent="space-between" 
-                  alignItems="center"
-                  sx={{ 
-                    p: 2, 
-                    borderRadius: '12px', 
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    p: 2,
+                    borderRadius: '12px',
                     background: 'rgba(255,255,255,0.02)',
                     border: '1px solid rgba(255,255,255,0.05)',
                     '&:hover': { background: 'rgba(255,255,255,0.04)' }
-                  }}
-                >
+                  }}>
                   <Typography variant="subtitle2" sx={{ color: '#ffffff', fontWeight: 600 }}>
                     {col.name}
                   </Typography>

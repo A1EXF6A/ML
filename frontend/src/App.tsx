@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ThemeProvider, createTheme, Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography, CssBaseline, AppBar, Toolbar } from '@mui/material';
-import { LayoutDashboard, BrainCircuit, Database, PlayCircle, History, AlertCircle } from 'lucide-react';
+import { LayoutDashboard, BrainCircuit, Database, PlayCircle, History } from 'lucide-react';
 import DashboardView from './components/DashboardView';
 import ModelsView from './components/ModelsView';
 import CollectionsView from './components/CollectionsView';
@@ -76,11 +76,9 @@ export default function App() {
   return (
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
-      
       {/* Premium Background Glow Orbs */}
       <div className="glow-orb" style={{ top: '10%', left: '10%', width: '300px', height: '300px', backgroundColor: '#6366f1' }} />
       <div className="glow-orb" style={{ bottom: '15%', right: '15%', width: '400px', height: '400px', backgroundColor: '#0ea5e9' }} />
-
       <Box sx={{ display: 'flex' }}>
         {/* Sidebar Drawer */}
         <Drawer
@@ -134,9 +132,9 @@ export default function App() {
                     <ListItemIcon sx={{ minWidth: 36, color: active ? '#6366f1' : 'var(--text-secondary)' }}>
                       {item.icon}
                     </ListItemIcon>
-                    <ListItemText 
-                      primary={item.text} 
-                      primaryTypographyProps={{ sx: { fontSize: '0.92rem', fontWeight: 600, color: active ? '#ffffff' : 'var(--text-secondary)' } }}
+                    <ListItemText
+                      primary={item.text}
+                      slotProps={{ primary: { sx: { fontSize: '0.92rem', fontWeight: 600, color: active ? '#ffffff' : 'var(--text-secondary)' } } }}
                     />
                   </ListItemButton>
                 </ListItem>
@@ -174,7 +172,12 @@ export default function App() {
             }}
           >
             <Toolbar sx={{ px: 4, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-              <Box display="flex" alignItems="center" gap={1}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1
+                }}>
                 <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 10px #10b981' }} />
                 <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
                   MongoDB Conectado

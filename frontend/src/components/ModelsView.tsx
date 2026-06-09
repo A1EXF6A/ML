@@ -82,7 +82,13 @@ export default function ModelsView() {
 
   if (loadingList) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh"
+        }}>
         <CircularProgress sx={{ color: '#6366f1' }} />
       </Box>
     );
@@ -170,10 +176,9 @@ export default function ModelsView() {
       >
         Modelos de Clasificación
       </Typography>
-
       <Grid container spacing={4}>
         {/* Left Side: Models List */}
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Paper className="glass-panel" sx={{ p: 2, background: 'var(--glass-bg)', maxHeight: '70vh', overflowY: 'auto' }}>
             <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 700, p: 2, borderBottom: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-title)' }}>
               Modelos Descubiertos
@@ -198,11 +203,13 @@ export default function ModelsView() {
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <BrainCircuit size={20} color={selectedKey === m.key ? '#6366f1' : '#9ca3af'} />
                     </ListItemIcon>
-                    <ListItemText 
+                    <ListItemText
                       primary={m.display_name}
                       secondary={`${(m.accuracy * 100).toFixed(1)}% Precisión`}
-                      primaryTypographyProps={{ sx: { color: '#ffffff', fontWeight: 600, fontSize: '0.95rem' } }}
-                      secondaryTypographyProps={{ sx: { color: '#10b981', fontWeight: 700, fontSize: '0.8rem' } }}
+                      slotProps={{
+                        primary: { sx: { color: '#ffffff', fontWeight: 600, fontSize: '0.95rem' } },
+                        secondary: { sx: { color: '#10b981', fontWeight: 700, fontSize: '0.8rem' } }
+                      }}
                     />
                   </ListItemButton>
                 </ListItem>
@@ -212,18 +219,34 @@ export default function ModelsView() {
         </Grid>
 
         {/* Right Side: Model Details */}
-        <Grid item xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           {loadingDetails ? (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                minHeight: "50vh"
+              }}>
               <CircularProgress sx={{ color: '#6366f1' }} />
             </Box>
           ) : details ? (
-            <Box display="flex" flexDirection="column" gap={3}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 3
+              }}>
               {/* Stat Summary Cards */}
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><CheckCircle2 size={22} color="#10b981" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><CheckCircle2 size={22} color="#10b981" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#10b981', fontFamily: 'var(--font-title)' }}>
                       {(details.metrics.final_train_accuracy_full_data ? details.metrics.final_train_accuracy_full_data * 100 : 0.0).toFixed(2)}%
                     </Typography>
@@ -232,9 +255,14 @@ export default function ModelsView() {
                     </Typography>
                   </Paper>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><TrendingUp size={22} color="#6366f1" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><TrendingUp size={22} color="#6366f1" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#6366f1', fontFamily: 'var(--font-title)' }}>
                       {(details.metrics.cv_mean_test_accuracy ? details.metrics.cv_mean_test_accuracy * 100 : 0.0).toFixed(2)}%
                     </Typography>
@@ -243,9 +271,14 @@ export default function ModelsView() {
                     </Typography>
                   </Paper>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Paper className="glass-panel" sx={{ p: 2.5, textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Box display="flex" justifyContent="center" sx={{ mb: 1 }}><Cpu size={22} color="#0ea5e9" /></Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        mb: 1
+                      }}><Cpu size={22} color="#0ea5e9" /></Box>
                     <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-title)' }}>
                       {details.architecture.input_dim}
                     </Typography>
@@ -263,20 +296,19 @@ export default function ModelsView() {
                   Arquitectura de la Red Neuronal
                 </Typography>
                 
-                <Box 
-                  display="flex" 
-                  flexWrap="wrap" 
-                  alignItems="center" 
-                  justifyContent="center" 
-                  gap={2}
-                  sx={{ 
-                    py: 2, 
-                    px: 3, 
-                    borderRadius: '12px', 
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 2,
+                    py: 2,
+                    px: 3,
+                    borderRadius: '12px',
                     background: 'rgba(255,255,255,0.01)',
                     border: '1px solid rgba(255,255,255,0.03)'
-                  }}
-                >
+                  }}>
                   {/* Input layer visual node */}
                   <Paper sx={{ p: 1.5, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '8px', textAlign: 'center' }}>
                     <Typography variant="caption" sx={{ color: 'var(--text-secondary)', display: 'block', mb: 0.5 }}>INPUT LAYER</Typography>
@@ -305,7 +337,15 @@ export default function ModelsView() {
                   </Paper>
                 </Box>
                 
-                <Box display="flex" flexWrap="wrap" gap={3} sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 3,
+                    mt: 3,
+                    pt: 2,
+                    borderTop: '1px solid rgba(255,255,255,0.06)'
+                  }}>
                   <Typography variant="caption" sx={{ color: 'var(--text-secondary)' }}>
                     <strong>Tasa de aprendizaje (Learning Rate):</strong> {details.architecture.learning_rate}
                   </Typography>
